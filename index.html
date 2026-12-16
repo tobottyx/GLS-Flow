@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GLS-Flow · Structured Global–Local Conditional Source Flow Policy</title>
+<meta name="description" content="See GLS-Flow on a UR5e arm with an Inspire dexterous hand in four static manipulation tasks and two live target shifts. Explore the method, real-robot trials and results.">
+<link rel="icon" href="assets/flow.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/experiments.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4.3c0-1.6 1.3-2.3 2.6-1.5l12.3 7.7c1.2.8 1.2 2.2 0 3L8.1 21.2c-1.3.8-2.6.1-2.6-1.5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect fill="currentColor" x="5" y="4" width="4" height="16" rx=".8"/><rect fill="currentColor" x="15" y="4" width="4" height="16" rx=".8"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+</svg>
+<header id="header">
+ <div class="wrap topbar">
+ <a class="brand" href="#overview"><img src="assets/flow.svg" alt="">GLS-Flow</a>
+ <nav id="nav">
+ <a href="#overview" class="active" data-zh="概览">Overview</a>
+ <a href="#experiments" data-zh="实验对比">Comparisons</a>
+ <a href="#method" data-zh="方法">Method</a>
+ <a href="#results" data-zh="实验结果">Results</a>
+ </nav>
+ <div class="tools"><button id="lang" lang="zh-CN"><svg><use href="#globe"/></svg><span>中文</span></button>
+ <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="#bars"/></svg></button></div>
+ </div>
+</header>
+<main>
+<section id="overview" class="mast dark">
+ <div class="wrap">
+  <div>
+   <h1>GLS-Flow</h1>
+   <p data-zh="基于结构化全局–局部条件起始源的流策略">Structured Global–Local Conditional Source Flow Policy</p>
+  </div>
+  <div class="actions">
+   <a class="pill primary" href="assets/overview.mp4" download="GLS-Flow.mp4"><svg><use href="#download"/></svg><span data-zh="下载对比视频">Download video</span></a>
+  </div>
+ </div>
+</section>
+<section id="experiments" aria-label="Real-robot experiments">
+ <div class="dark"><div class="wrap" id="dynamicTasks"></div></div>
+ <div class="wrap" id="staticTasks"></div>
+</section>
+<section id="method" class="dark block">
+ <div class="wrap">
+  <div class="kicker" data-zh="方法">Method</div>
+  <h2 data-zh="跨步协调与局部调整">Coordinated motion, local adjustments</h2>
+  <div class="methodGrid">
+   <div class="diagram">
+    <svg viewBox="0 0 520 272" role="img" aria-labelledby="diagramTitle">
+     <title id="diagramTitle" data-zh="每个时间步连接共享全局输入和自己的局部输入，图中展示六个时间步。">Six example steps, each connected to the shared global input and its own local input.</title>
+     <rect x="158" y="13" width="204" height="40" rx="20" fill="#6df6d9"/>
+     <text x="260" y="38" fill="#08171b" data-zh="共享全局输入">Shared global input</text>
+     <g id="channels"></g>
+     <text x="260" y="260" fill="#c6d1da" data-zh="逐步独立的局部输入">Independent local inputs</text>
+    </svg>
+   </div>
+   <div class="methodText">
+    <h3 data-zh="全局–局部条件起始源">A global–local source</h3>
+    <p data-zh="搬运杯子时，机械臂要让杯身一路保持直立。落杯前，手腕又要根据杯垫的位置微调。GLS-Flow 用整个动作块共享的随机输入协调连续动作，并为每个时间步单独分配局部噪声。">The arm has to keep a cup upright throughout a transfer, then make a small adjustment just before contact. GLS-Flow coordinates the motion with one random input shared across the action chunk and gives each step its own local noise.</p>
+    <p data-zh="策略根据当前观测构建起始源。分块对角注意力掩码让每个位置只读取共享输入和自身的局部输入。策略联合学习这个起始源和流匹配速度场，生成一段连续动作。">At each update, the policy builds a source distribution from the current observation. An attention mask lets each position read the shared input and its own local input. The policy learns this source jointly with the flow field that generates the action sequence.</p>
+   </div>
+  </div>
+  <div class="methodGrid setup">
+   <img loading="lazy" width="1440" height="810" src="assets/platform.jpg" alt="UR5e arm with the Inspire dexterous hand and wrist camera">
+   <div class="methodText">
+    <h3 data-zh="真机闭环控制">Closed-loop control</h3>
+    <p data-zh="UR5e 机械臂与因时灵巧手共有 12 个自由度。外部相机和腕部相机共同提供视觉反馈。每项任务使用 50 条通过 Apple Vision Pro 遥操作采集的示范。">A UR5e arm and an Inspire dexterous hand provide 12 degrees of freedom. An external camera and a wrist camera capture the scene. Each task uses 50 demonstrations collected through Apple Vision Pro teleoperation.</p>
+    <p data-zh="策略每次预测 16 步，以 30 Hz 执行前 8 步。每隔约 267 毫秒，机器人根据两个相机的新画面重新规划。">The policy predicts 16 steps and executes the first eight at 30 Hz. Every 267 ms the robot replans from fresh images from both cameras.</p>
+    <div class="steps" aria-hidden="true"></div>
+    <div class="legend"><span data-zh="执行前 8 步">8 executed steps</span><span data-zh="后 8 步随下一轮重新规划">8 replanned steps</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="results" class="wrap block">
+ <h2 data-zh="实验结果">Results</h2>
+ <p class="protocol" data-zh="每种方法在每个真机条件下测试 100 次。用时取成功试次的平均值。">Each method ran 100 trials per real-world condition. Completion times are averages over successful trials.</p>
+ <div id="resultsData"></div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="assets/flow.svg" alt="">GLS-Flow</a><a class="back" href="#overview"><span data-zh="回到顶部">Back to top</span><svg><use href="#down"/></svg></a></div></footer>
+</body>
+</html>
